@@ -1,0 +1,4 @@
+*.xlsx
+!sample.xlsx
+!template.xlsx
+.DS_Store
