@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict')
+const html = require('node:fs').readFileSync(`${__dirname}/index.html`, 'utf8')
+const script = html.slice(html.lastIndexOf('<script>') + 8, html.indexOf('function card(name)'))
+const { daily, combined, monthly, dateOf } = Function(`${script}\nreturn {daily, combined, monthly, dateOf}`)()
+
+const start = dateOf('1404/01/29')
+const row = (offset, balance) => ({ date: start + offset, balance, time: 0 })
+const a = daily([row(0, 50), row(0, 100), row(3, 200)], false)
+const b = daily([row(2, 40), row(1, 20)], true)
+const totals = combined([b, a])
+assert.deepEqual([0, 1, 2, 3].map(i => totals.get(start + i)), [100, 120, 140, 200])
+assert.deepEqual([...monthly(totals).values()].map(m => m.sum / m.count), [120, 200])
+assert.equal(a.get(start + 1), 100)
